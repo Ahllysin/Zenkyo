@@ -74,6 +74,7 @@ kzAddLang('pt', {
   'fav.remover': 'Remover dos favoritos',
   'fav.favoritado': 'Favoritado',
   'filtro.raridade': 'Raridade',
+  'filtro.estrelas': 'Estrelas',
   'filtro.tipo': 'Tipo',
   'filtro.afinidade': 'Afinidade',
   'filtro.raca': 'Raça',

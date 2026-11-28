@@ -257,7 +257,7 @@ let state = {
   tab: 'chars',                     // 'chars' | 'collection' | 'combos' | 'guias' | 'tierlist' | 'favs'
   characters: [],
   team: Array(6).fill(null),        // character id or null, index 0..5 = position 1..6 (Casa 1..6)
-  filters: { search:'', rarity:null, type:null, affinity:null, element:null },
+  filters: { search:'', rarity:null, lr:null, type:null, affinity:null, element:null },
   favs: [],                         // ids dos personagens favoritados (aba Favoritos)
   donors: [],                       // [{id, number, name, amount, quote, discord, link, honras:[], active}] — Aliança Z (aba Doar + widget flutuante)
   nextDonorNumber: 1,               // próximo número permanente a distribuir (nunca reaproveita número de quem foi removido)
@@ -292,7 +292,7 @@ let state = {
   communityOpenPost: null, communityProfileUser: null,   // post aberto na aba Comunidade / perfil de autor aberto no popup
   communityFilter: 'all', communitySort: 'recent', communitySearch: '', communityCompose: null,
   sf: { chars:{tags:[],trig:[],eff:[]}, coll:{tags:[],trig:[],eff:[]}, roster:{tags:[],trig:[],eff:[]}, tier:{tags:[],trig:[],eff:[]}, open:{} },
-  tierSearch: '', tierRarity: '', tierType: '', tierAffinity: '', tierFiltersOpen: false,   // filtro do "Sem tier" na Tier List (não é salvo)   // filtro de pesquisa por tags + o que o Ataque Combinado persegue/causa, um por aba
+  tierSearch: '', tierRarity: '', tierLR: '', tierType: '', tierAffinity: '', tierFiltersOpen: false,   // filtro do "Sem tier" na Tier List (não é salvo)   // filtro de pesquisa por tags + o que o Ataque Combinado persegue/causa, um por aba
   editingChar: null,                // character object being edited in modal, or null
   ioModalOpen: false,               // import/export JSON modal
   pickerSlot: null,                 // slot index currently choosing a warrior for, or null
@@ -952,7 +952,8 @@ function buscaTrechoHtml(c){
 function matchesFilters(c){
   const f = state.filters;
   if(f.search && !charMatchesText(c, f.search)) return false;
-  if(f.rarity && rarityLabel(c.rarity) !== f.rarity) return false;
+  if(f.rarity && !matchRarityChip(c, f.rarity)) return false;
+  if(f.lr && !temLR(c)) return false;
   if(f.type && c.type !== f.type) return false;
   if(f.affinity && c.affinity !== f.affinity) return false;
   if(f.element && c.element !== f.element) return false;
@@ -961,7 +962,7 @@ function matchesFilters(c){
 }
 function hasActiveFilters(){
   const f = state.filters;
-  return !!(f.search || f.rarity || f.type || f.affinity || f.element || sfCount(state.sf.chars));
+  return !!(f.search || f.rarity || f.lr || f.type || f.affinity || f.element || sfCount(state.sf.chars));
 }
 function getFilteredChars(){
   const lista = sortByRarity(state.characters.filter(matchesFilters));
@@ -980,11 +981,21 @@ function allTags(){
 /* ---------- Filtro de pesquisa: tags + o que o Ataque Combinado persegue / causa ---------- */
 const SF_EFFECTS = ['derrubada','empurrao','elevacao_alta','elevacao_baixa'];
 function sfOf(scope){ return state.sf[scope]; }
-function sfCount(sf){ return (sf.tags.length||0) + (sf.trig.length||0) + (sf.eff.length||0); }
+// Chips de raridade: Ultimate, Lendário e Limitado são a raridade exata; "SSR" vale para todo SSR (como sempre foi nos filtros).
+const RARITY_FILTER_CHIPS = ['Ultimate','Lendário','Limitado','SSR','SR','R'];
+const SF_COM_RARIDADE = ['coll','roster'];   // Coleção e elenco do montador: não têm linha própria de raridade
+function matchRarityChip(c, v){
+  const i = ['Ultimate','Lendário','Limitado'].indexOf(v);
+  return i >= 0 ? rarityRank(c.rarity) === i : rarityLabel(c.rarity) === v;
+}
+function temLR(c){ return maxStarLevel(c) > 10; }   // SSR com habilidades de LR (estrelas 11 a 15) cadastradas
+function sfCount(sf){ return (sf.tags.length||0) + (sf.trig.length||0) + (sf.eff.length||0) + ((sf.rar||[]).length) + ((sf.lr||[]).length); }
 // tags: precisa ter TODAS as marcadas; persegue / causa: basta bater QUALQUER uma das marcadas.
 function matchSF(c, sf){
   if(!sf) return true;
   if(sf.tags.length && !sf.tags.every(t=>(c.tags||[]).includes(t))) return false;
+  if(sf.rar && sf.rar.length && !sf.rar.some(v => matchRarityChip(c, v))) return false;   // raridades: qualquer uma das marcadas
+  if(sf.lr && sf.lr.length && !temLR(c)) return false;
   const k = c.combo || {};
   if(sf.trig.length && !sf.trig.some(e=>(k.triggers||[]).includes(e))) return false;
   if(sf.eff.length && !sf.eff.some(e=>(k.effects||[]).includes(e))) return false;
@@ -995,7 +1006,7 @@ function renderSF(scope){
   const tagCounts = {};
   state.characters.forEach(c=>(c.tags||[]).forEach(t=>{ tagCounts[t] = (tagCounts[t]||0)+1; }));
   const tags = Object.keys(tagCounts).sort((a,b)=>tagCounts[b]-tagCounts[a] || a.localeCompare(b));
-  const chip = (grp, val, label, extra) => `<button class="kz-fchip ${sf[grp].includes(val)?'active':''}" data-sf="${scope}" data-grp="${grp}" data-val="${escapeAttr(val)}">${escapeHtml(kzTermo(label))}${extra!=null?`<span class="c">${extra}</span>`:''}</button>`;
+  const chip = (grp, val, label, extra) => `<button class="kz-fchip ${(sf[grp]||[]).includes(val)?'active':''}"data-sf="${scope}" data-grp="${grp}" data-val="${escapeAttr(val)}">${escapeHtml(kzTermo(label))}${extra!=null?`<span class="c">${extra}</span>`:''}</button>`;
   const effChips = grp => SF_EFFECTS.map(e=>chip(grp, e, EFFECT_LABELS[e])).join('');
   return `
   <div class="kz-sf" data-sf-root="${scope}">
@@ -1007,6 +1018,14 @@ function renderSF(scope){
     </div>
     ${open?`
     <div class="kz-sf-body">
+      ${SF_COM_RARIDADE.includes(scope) ? `<div class="kz-sf-group">
+        <div class="kz-sf-label">${kzt('filtro.raridade')}</div>
+        <div class="kz-sf-chips">${RARITY_FILTER_CHIPS.map(v=>chip('rar', v, v)).join('')}</div>
+      </div>
+      <div class="kz-sf-group">
+        <div class="kz-sf-label">${kzt('filtro.estrelas')}</div>
+        <div class="kz-sf-chips">${chip('lr', 'LR', 'LR')}</div>
+      </div>` : ''}
       <div class="kz-sf-group">
         <div class="kz-sf-label">${kzt('sf.tags')}<small>${kzt('sf.tagsAjuda')}</small></div>
         <div class="kz-sf-chips">${tags.map(t=>chip('tags', t, t, tagCounts[t])).join('')}</div>
@@ -1028,7 +1047,7 @@ function attachSF(scope, root, onChange){
   q(`[data-sf-toggle="${scope}"]`).forEach(b=>b.addEventListener('click', ()=>{ state.sf.open[scope] = !state.sf.open[scope]; onChange(); }));
   q(`[data-sf-clear="${scope}"]`).forEach(b=>b.addEventListener('click', ()=>{ state.sf[scope] = {tags:[],trig:[],eff:[]}; onChange(); }));
   q(`.kz-fchip[data-sf="${scope}"]`).forEach(b=>b.addEventListener('click', ()=>{
-    const arr = state.sf[scope][b.dataset.grp], v = b.dataset.val, i = arr.indexOf(v);
+    const arr = state.sf[scope][b.dataset.grp] || (state.sf[scope][b.dataset.grp] = []), v = b.dataset.val, i = arr.indexOf(v);
     if(i>-1) arr.splice(i,1); else arr.push(v);
     onChange();
   }));
@@ -1447,7 +1466,8 @@ function openCharEditor(id){
 
 /* ======================= PERSONAGENS: LISTA ======================= */
 const LIST_FILTER_GROUPS = [
-  [kzt('filtro.raridade'),'rarity',['SSR','SR','R']],
+  [kzt('filtro.raridade'),'rarity',RARITY_FILTER_CHIPS],
+  [kzt('filtro.estrelas'),'lr',['LR']],
   [kzt('filtro.tipo'),'type',TYPES],
   [kzt('filtro.afinidade'),'affinity',AFFINITIES],
   [kzt('filtro.raca'),'element',ELEMENTS],
@@ -1573,7 +1593,7 @@ function attachCharsHandlers(){
   });
   const clearBtn = document.getElementById('clearFilters');
   if(clearBtn) clearBtn.addEventListener('click', ()=>{
-    state.filters = {search:'', rarity:null, type:null, affinity:null, element:null};
+    state.filters = {search:'', rarity:null, lr:null, type:null, affinity:null, element:null};
     state.sf.chars = {tags:[],trig:[],eff:[]};
     render();
   });
@@ -1698,7 +1718,7 @@ function renderCharsTabNovo(chars, hero){
           </div></div>
         </div>
         ${(()=>{   // celular (canvas): botão Filtros + raridade e tipo numa linha que rola; o resto abre no botão
-          const n = ['rarity','type','affinity','element'].filter(k=>f[k]).length + sfCount(state.sf.chars);
+          const n = ['rarity','lr','type','affinity','element'].filter(k=>f[k]).length + sfCount(state.sf.chars);
           const q = (key, v)=>`<button type="button" class="kz-fchip ${f[key]===v?'active':''}" data-filter="${key}" data-val="${escapeAttr(v)}" aria-pressed="${f[key]===v}">${escapeHtml(kzTermo(v))}</button>`;
           return `<div class="kz-nv-quick"><button type="button" class="kz-fchip kz-nv-ftoggle${n ? ' has' : ''}" id="nvFiltersBtn" aria-expanded="${!!state.nvFiltersOpen}">${kzt('chars.filtros')}${n ? `<span class="n">${n}</span>` : ''}</button>${['SSR','SR','R'].map(v=>q('rarity', v)).join('')}${TYPES.map(v=>q('type', v)).join('')}</div>`;
         })()}
@@ -2986,15 +3006,16 @@ function renderTierItem(c){
 // Mexe só na lista de baixo (os ranks continuam como estão). A lista sempre sai na ordem
 // Ultimate > Lendário > Limitado > SSR > SR > R (o índice de cada chip é o próprio rarityRank).
 const TIER_RARITY_CHIPS = ['Ultimate','Lendário','Limitado','SSR','SR','R'];
-const TIER_FILTER_KEYS = ['tierRarity','tierType','tierAffinity'];
+const TIER_FILTER_KEYS = ['tierRarity','tierLR','tierType','tierAffinity'];
 function matchesTierFilter(c){
   if(state.tierSearch && !charMatchesText(c, state.tierSearch)) return false;
   if(state.tierRarity && rarityRank(c.rarity) !== TIER_RARITY_CHIPS.indexOf(state.tierRarity)) return false;
+  if(state.tierLR && !temLR(c)) return false;
   if(state.tierType && c.type !== state.tierType) return false;
   if(state.tierAffinity && c.affinity !== state.tierAffinity) return false;
   return matchSF(c, state.sf.tier);
 }
-function tierFilterActive(){ return !!(state.tierSearch || state.tierRarity || state.tierType || state.tierAffinity || sfCount(state.sf.tier)); }
+function tierFilterActive(){ return !!(state.tierSearch || state.tierRarity || state.tierLR || state.tierType|| state.tierAffinity || sfCount(state.sf.tier)); }
 function getTierPoolChars(){
   return sortByRarity((state.tierList.unranked||[]).map(getChar).filter(Boolean).filter(matchesTierFilter));
 }
@@ -3004,7 +3025,7 @@ function tierPoolItemsHtml(){
   return chars.map(renderTierItem).join('');
 }
 function tierFilterHtml(){
-  const groups = [[kzt('filtro.raridade'),'tierRarity',TIER_RARITY_CHIPS],[kzt('filtro.tipo'),'tierType',TYPES],[kzt('filtro.afinidade'),'tierAffinity',AFFINITIES]];
+  const groups = [[kzt('filtro.raridade'),'tierRarity',TIER_RARITY_CHIPS],[kzt('filtro.estrelas'),'tierLR',['LR']],[kzt('filtro.tipo'),'tierType',TYPES],[kzt('filtro.afinidade'),'tierAffinity',AFFINITIES]];
   const n = TIER_FILTER_KEYS.filter(k=>state[k]).length + sfCount(state.sf.tier);
   const open = !!state.tierFiltersOpen;
   // fechado por padrão: só uma linha (busca + botão), pra não empurrar a lista pra baixo na hora de arrastar
@@ -3165,7 +3186,7 @@ function attachTierListHandlers(){
   if(tBtn) tBtn.addEventListener('click', ()=>{ state.tierFiltersOpen = !state.tierFiltersOpen; render(); });
   const tClear = document.getElementById('tierFilterClear');
   if(tClear) tClear.addEventListener('click', ()=>{
-    state.tierSearch = state.tierRarity = state.tierType = state.tierAffinity = '';
+    state.tierSearch = state.tierRarity = state.tierLR = state.tierType = state.tierAffinity = '';
     state.sf.tier = {tags:[],trig:[],eff:[]};
     render();
   });

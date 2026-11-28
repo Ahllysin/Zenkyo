@@ -2448,6 +2448,35 @@ async function main(){
     assert.ok(fs.existsSync(path.join(__dirname, 'og', 'vegetto-ss4.jpg')));
   });
 
+  await test('Filtros de raridade e LR: Limitado, Lendário e Ultimate são exatos; LR só quem tem LR — em Personagens, Tier List, Coleção e elenco de Combos', () => {
+    const r = evalIn(sandbox, `(() => {
+      const bk = { f: { ...state.filters }, sf: JSON.stringify(state.sf), tr: state.tierRarity, tl: state.tierLR };
+      const limpa = () => { state.filters = { search:'', rarity:null, lr:null, type:null, affinity:null, element:null }; ['chars','coll','roster','tier'].forEach(s => { state.sf[s] = { tags:[], trig:[], eff:[] }; }); state.tierRarity = state.tierLR = ''; };
+      const total = state.characters.length, comLR = state.characters.filter(temLR);
+      const passa = fn => state.characters.filter(fn);
+      limpa();
+      const out = { nLR: comLR.length, lrSoSSR: comLR.every(c => c.rarity.startsWith('SSR')), personagens: {}, sf: {}, tier: {} };
+      ['Ultimate','Lendário','Limitado'].forEach(v => { limpa(); state.filters.rarity = v; const l = passa(matchesFilters); out.personagens[v] = l.length > 0 && l.every(c => c.rarity === 'SSR [' + v + ']') && l.length === passa(c => c.rarity === 'SSR [' + v + ']').length; });
+      limpa(); state.filters.rarity = 'SSR'; out.ssrTodos = passa(matchesFilters).length === passa(c => c.rarity.startsWith('SSR')).length;
+      limpa(); state.filters.lr = 'LR'; out.charsLR = passa(matchesFilters).length === comLR.length;
+      limpa(); state.sf.coll.rar = ['Ultimate','Limitado']; out.sf.ou = passa(c => matchSF(c, state.sf.coll)).every(c => /Ultimate|Limitado/.test(c.rarity)) && passa(c => matchSF(c, state.sf.coll)).length > 0;
+      limpa(); state.sf.roster.lr = ['LR']; out.sf.lr = passa(c => matchSF(c, state.sf.roster)).length === comLR.length;
+      limpa(); state.tierLR = 'LR'; state.tierRarity = 'Lendário'; const t = passa(matchesTierFilter); out.tier.ok = t.every(c => temLR(c) && c.rarity === 'SSR [Lendário]'); out.tier.ativo = tierFilterActive();
+      limpa(); state.sf.open.coll = true; const htmlColl = renderSF('coll'); state.sf.open.chars = true; const htmlChars = renderSF('chars'); state.sf.open = {};
+      out.html = { coll: /data-grp="rar"/.test(htmlColl) && /data-grp="lr"/.test(htmlColl), charsSemDuplicar: !/data-grp="rar"/.test(htmlChars) };
+      out.lista = LIST_FILTER_GROUPS.map(g => g[1] + ':' + g[2].join(',')).slice(0, 2);
+      state.filters = bk.f; state.sf = JSON.parse(bk.sf); state.tierRarity = bk.tr; state.tierLR = bk.tl;
+      return out;
+    })()`);
+    assert.ok(r.nLR > 0 && r.lrSoSSR, 'há guerreiros com LR e todos são SSR');
+    assert.deepStrictEqual(r.personagens, { Ultimate:true, 'Lendário':true, Limitado:true });
+    assert.ok(r.ssrTodos, '"SSR" continua valendo para todos os SSR');
+    assert.ok(r.charsLR && r.sf.lr && r.sf.ou, 'LR e raridades filtram em Personagens, Coleção e elenco');
+    assert.ok(r.tier.ok && r.tier.ativo, 'Tier List combina LR com raridade');
+    assert.ok(r.html.coll && r.html.charsSemDuplicar, 'Coleção/Combos ganham raridade e LR no Filtro de pesquisa; Personagens não duplica');
+    assert.deepStrictEqual(r.lista, ['rarity:Ultimate,Lendário,Limitado,SSR,SR,R', 'lr:LR']);
+  });
+
   await test('Guias do jogo: lista, busca, leitura de cada guia e HTML escapado', () => {
     const fs = require('fs'), path = require('path');
     const json = fs.readFileSync(path.join(__dirname, 'guias', 'guias.json'), 'utf8');
