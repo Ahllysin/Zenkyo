@@ -51,7 +51,7 @@ const DEFAULT_CHARACTERS = [
     ],
     "rarity": "SSR [Limitado]",
     "type": "Ataque",
-    "affinity": "Raio",
+    "affinity": "Pedra",
     "skill": {
       "name": "MAX. Ataque da Grande Explosão",
       "desc": "[ATQ Físico/ATQ Especial] O ataque de Vegetto em um único alvo causa 10% de dano adicional com base na Vida Máxima do alvo, recupera 5% da própria Vida Máxima, reduz em 20% a Intensidade de Crítico e a Intensidade de Bloqueio da retaguarda inimiga (por 2 turnos). Cada vez que Vegetto libera uma habilidade pequena, ganha permanentemente 10% de Ataque e 10% de chance de habilidade pequena, acumulável até 3 vezes. Com 60% de chance, causa [Pequeno Lançamento].",
@@ -745,7 +745,7 @@ const DEFAULT_CHARACTERS = [
     ],
     "rarity": "SSR",
     "type": "Defesa",
-    "affinity": "Luz",
+    "affinity": "Pedra",
     "skill": {
       "name": "MAX. Golpe Acelerado",
       "desc": "[Ataque Físico/Especial] Ataca um único inimigo, reduzindo o Ataque do alvo em 20% e a Taxa de Resistência a Críticos em 20%, com 30% de chance de causar [Atordoamento] (incapaz de agir, dura 1 turno); considera o alvo do ataque da habilidade anterior de [Super Saiyajin 4 Goku] como [Alvo de Ataque Comb.]. Se acertar o [Alvo de Ataque Comb.], a chance de causar [Atordoamento] aumenta para 60%. Se esta habilidade causar Atordoamento, aumenta o próprio Ataque em 15% (2 turnos), com 60% de chance de causar [Elevação Baixa].",
@@ -1599,7 +1599,7 @@ const DEFAULT_CHARACTERS = [
     ],
     "rarity": "SR",
     "type": "Defesa",
-    "affinity": "Luz",
+    "affinity": "Pedra",
     "skill": {
       "name": "MAX. Golpe Rápido",
       "desc": "[ATQ Físico] Ataca um único inimigo, com 25% de chance de causar [Atordoamento] (incapaz de agir, dura 1 turno) no alvo. Se o alvo for um Guerreiro do tipo [Ataque], causa 60% de dano adicional e tem 60% de chance de causar [Derrubada].",
@@ -1672,7 +1672,7 @@ const DEFAULT_CHARACTERS = [
     ],
     "rarity": "R",
     "type": "Defesa",
-    "affinity": "Luz",
+    "affinity": "Pedra",
     "skill": {
       "name": "MAX. Bêbado em Kung Fu",
       "desc": "[ATQ Físico] Ataca um único inimigo, aumenta a taxa de bloqueio do próprio e dos Guerreiros na mesma coluna em 15%, com 60% de chance de causar [Empurrão].",
@@ -2131,7 +2131,7 @@ const DEFAULT_CHARACTERS = [
     ],
     "rarity": "SSR [Limitado]",
     "type": "Ataque",
-    "affinity": "Raio",
+    "affinity": "Pedra",
     "skill": {
       "name": "MAX. Garras Múltiplas da Energia Maligna",
       "desc": "[Ki] Cumber ataca uma coluna. Por acúmulo de [Vingança]: +6% de Taxa de Crít. 40% de chance de [Paralisar] o alvo principal (60% contra [Pesadelo]). Se estiver [Paralisado], muda para [Atordoamento]. +40% de Roubo de Vida. +40% de dano a alvos com [Pesadelo], +20% a alvos com [Vingança]. Com 4 acúmulos de [Vingança]: uso de habilidade garantido. Ao sofrer dano pesado (>30% do PV Máx.): ganha 1 [Vingança] e marca o atacante. [Paralisar]: impede perseguição (1 turno).",
@@ -2305,7 +2305,7 @@ const DEFAULT_CHARACTERS = [
     ],
     "rarity": "SSR [Lendário]",
     "type": "Defesa",
-    "affinity": "Raio",
+    "affinity": "Pedra",
     "skill": {
       "name": "MAX. Explosão Bombardeio",
       "desc": "[ATQ Físico/ATQ Especial] Ataca um único inimigo, com 60% de chance de causar [Recuo], aumenta sua própria Taxa de Bloqueio e Resistência a Crítico em 25%, ganha um [Escudo] de 10% da Vida Máxima, e aumenta o dano de [ATQ Especial] de um [Guerreiro] Lendário aleatório (exceto ele mesmo) em 12% (não acumulável, 1 turno); 35% de chance de causar [Atordoamento] no alvo, com chance dobrada contra Saiyajins, e causa 40% de dano adicional contra alvos sob [Atordoamento]; após [Despertar], libera a habilidade em todos os turnos. [Atordoamento]: incapaz de agir, dura 1 turno; se dissipada, reduz a Raiva do alvo em 200. [Efeito Passivo]: Quando possui [Escudo], ganha 30% de Resistência a Habilidades e 30% de Resistência a Supremos.",
@@ -2518,7 +2518,7 @@ const DEFAULT_CHARACTERS = [
     ],
     "rarity": "SSR [Lendário]",
     "type": "Defesa",
-    "affinity": "Luz",
+    "affinity": "Pedra",
     "skill": {
       "name": "MAX. Absorção Rápida",
       "desc": "[Ataque Especial] Ataca um único inimigo e causa 50% de dano em área aos inimigos ao redor. Este dano não restaura Fúria extra. Produz efeitos adicionais conforme a [Habilidade Copiada] atual: Vegeta (Explosão de Fúria): restaura 120 de Fúria ao próprio e a 1 aliado aleatório. Gohan (Amplificação de Poder): causa 50% de dano adicional. Piccolo (Regeneração): restaura 8% do PV Máx. ao próprio e a 1 aliado aleatório. Merus (Poder Angelical): 40% de chance de atordoar o alvo principal e 20% de chance de atordoar os inimigos ao redor. [Efeito Passivo]: ganha inicialmente 1 [Habilidade Copiada] adicional.",
@@ -2691,7 +2691,7 @@ const DEFAULT_CHARACTERS = [
     ],
     "rarity": "SSR [Limitado]",
     "type": "Defesa",
-    "affinity": "Luz",
+    "affinity": "Pedra",
     "skill": {
       "name": "MAX. Esferas de Explosão Múltipla",
       "desc": "[Ki] Ataca um único inimigo. 60% de chance de [Elevação Baixa]. +15% de ATQ para Guerreiras (2 turnos). Com Escudo: rouba 200 de Fúria. Sem Escudo: +40% de dano + ganha Escudo (10% do PV Máx.).",
