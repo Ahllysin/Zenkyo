@@ -161,7 +161,7 @@ const DEFAULT_CHARACTERS = [
     ],
     "rarity": "SSR [Limitado]",
     "type": "Ataque",
-    "affinity": "Raio",
+    "affinity": "Fogo",
     "skill": {
       "name": "MAX. Golpe Rápido",
       "desc": "[Corpo a Corpo] Ataca um único inimigo. Rouba 10% de PV e 200 de Fúria. O alvo sofre -20% de dano de Supremo e -60% de dano de Habilidade (2 turnos). 60% de chance de [Derrubada].",
@@ -2097,7 +2097,7 @@ const DEFAULT_CHARACTERS = [
     ],
     "rarity": "SSR [Limitado]",
     "type": "Defesa",
-    "affinity": "Raio",
+    "affinity": "Fogo",
     "skill": {
       "name": "MAX. Impacto Infinito",
       "desc": "[Corpo a Corpo] Ataca uma coluna, reduz a recuperação de Fúria de todos os alvos em 50% (1 turno). 30% do dano é convertido em PV. Ganha [Escudo de Energia] (50% de chance de reduzir o dano direto em 30%, dissipável, 1 turno). +40% de dano a Saiyajins. +25% de recuperação de Fúria (1 turno).",
@@ -2484,7 +2484,7 @@ const DEFAULT_CHARACTERS = [
     ],
     "rarity": "SSR [Lendário]",
     "type": "Ataque",
-    "affinity": "Raio",
+    "affinity": "Fogo",
     "skill": {
       "name": "MAX. Punho da Vontade Suprema",
       "desc": "[ATQ Físico/ATQ Especial] Ataca um único alvo, priorizando a unidade com maior proporção de HP na linha da frente. 60% de chance de causar [Caído]. Se a vida do alvo estiver acima de 50%, o dano aumenta em 40%. Esta habilidade aumenta permanentemente 15% de taxa de crítico e 15% de intensidade de crítico, até no máximo 45%. Recupera 150 de própria raiva. Se a própria raiva estiver abaixo de 300, recupera 150 de raiva adicional. Causa 40% de dano de respingo nos alvos da linha de trás (dano de respingo não recupera raiva adicional).",
@@ -2657,7 +2657,7 @@ const DEFAULT_CHARACTERS = [
     ],
     "rarity": "SSR [Limitado]",
     "type": "Habilidade",
-    "affinity": "Raio",
+    "affinity": "Fogo",
     "skill": {
       "name": "MAX. Golpe Sombrio",
       "desc": "[Ataque Especial] Ataca uma fileira de alvos. Se houver inimigos sob o efeito de [Vórtice Sombrio], prioriza atacar a fileira desses alvos, absorvendo 15% da probabilidade de habilidade menor de cada alvo atingido, e recupera 10% da própria vida e 200 de fúria. Se acertar um alvo sob o estado de [Vórtice Sombrio], [Energia Sombria] ganha 1 camada adicional, e há 100% de chance de causar instantaneamente 1 dano de [Vórtice]. [Energia Sombria]: Para cada camada de [Energia Sombria], o dano contínuo recebido pelo alvo aumenta em 3%.",
