@@ -31,7 +31,7 @@
 <link rel="stylesheet" href="fonts/fonts.css">
 <script id="kzVisual">/* Visual novo (energia) ligado para todos. ?visual=antigo volta ao anterior neste navegador (para comparar ou se algo quebrar); ?visual=novo desfaz. */try{var kzVis=new URLSearchParams(location.search).get('visual');if(kzVis==='antigo')localStorage.setItem('kiai_visual','antigo');else if(kzVis==='novo')localStorage.removeItem('kiai_visual');if(localStorage.getItem('kiai_visual')!=='antigo')document.documentElement.classList.add('vis-novo');}catch(e){document.documentElement.classList.add('vis-novo');}/* Efeitos leves: nv-lite = tela de celular (até 700px) ou aparelho fraco; nv-eco = aparelho fraco (pouca memória/CPU) ou economia de dados. ?efeitos=leve força, ?efeitos=total desfaz (fica salvo neste navegador). */try{var kzH=document.documentElement,kzN=navigator,kzC=kzN.connection||{},kzE=new URLSearchParams(location.search).get('efeitos');if(kzE==='leve'||kzE==='total')localStorage.setItem('kiai_efeitos',kzE);var kzF=localStorage.getItem('kiai_efeitos');var kzFraco=kzF==='leve'||(kzF!=='total'&&(kzC.saveData===true||(kzN.deviceMemory&&kzN.deviceMemory<=2)||(kzN.hardwareConcurrency&&kzN.hardwareConcurrency<=2)));var kzMq=window.matchMedia('(max-width:700px)');var kzSet=function(){kzH.classList.toggle('nv-eco',!!kzFraco);kzH.classList.toggle('nv-lite',kzF==='leve'||(kzF!=='total'&&(kzMq.matches||!!kzFraco)));};kzSet();if(kzMq.addEventListener)kzMq.addEventListener('change',kzSet);}catch(e){}</script>
 <link rel="stylesheet" href="base.css?v=819e0c7b">
-<link rel="stylesheet" href="visual-novo.css?v=f449cbf1">
+<link rel="stylesheet" href="visual-novo.css?v=567712ad">
 </head>
 <body>
 <div class="kz-app" id="kzApp">
@@ -58,7 +58,6 @@
   <div class="kz-body">
     <aside class="kz-sidebar">
       <div class="kz-sidebar-inner">
-        <button class="kz-nav-btn" data-tab="arena" title="Arena-Z (Beta)"><span class="kz-nav-glyph">龍</span><span class="kz-nav-label">Arena-Z <i class="kz-nav-beta">BETA</i></span></button>
         <button class="kz-nav-btn" data-tab="chars" title="Characters" data-i18n-attr="title:nav.personagens"><span class="kz-nav-glyph">戦</span><span class="kz-nav-label" data-i18n="nav.personagens">Characters</span></button>
         <button class="kz-nav-btn" data-tab="collection" title="Collection" data-i18n-attr="title:nav.colecao"><span class="kz-nav-glyph">集</span><span class="kz-nav-label" data-i18n="nav.colecao">Collection</span></button>
         <button class="kz-nav-btn" data-tab="combos" title="Combos" data-i18n-attr="title:nav.combos"><span class="kz-nav-glyph">連</span><span class="kz-nav-label" data-i18n="nav.combos">Combos</span></button>
@@ -295,13 +294,13 @@
 </script>
 
 <script src="js/i18n.js?v=18977ac9"></script>
-<script src="js/lang/pt.js?v=2c8fdae3"></script>
-<script src="js/lang/en.js?v=d02e5c55"></script>
+<script src="js/lang/pt.js?v=7f88afa3"></script>
+<script src="js/lang/en.js?v=a90e026a"></script>
 <script src="js/lang/dados-en.js?v=fd9195ac"></script>
 <script src="js/lang/dados-en-extra.js?v=a421aa55"></script>
 <script src="js/dados.js?v=ef34fb53"></script>
 <script src="js/vinculos.js?v=59ee16dc"></script>
 <script src="js/almas.js?v=1b4e117a"></script>
-<script src="js/app.js?v=ca73fa3b"></script>
+<script src="js/app.js?v=45352ec3"></script>
 </body>
 </html>
