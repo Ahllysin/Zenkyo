@@ -1061,7 +1061,7 @@ async function main(){
     assert.ok(fs.existsSync(path.join(__dirname, 'icones', 'vegeta-hakaishin.webp')), 'o ícone do Vegeta Hakaishin deveria existir');
   });
 
-  await test('Guia de Assistência: cartões dos 13 apoios agrupados por custo e ícone junto do nome nos textos e tabelas', () => {
+  await test('Guia de Assistência: cartões dos 14 apoios agrupados por custo e ícone junto do nome nos textos e tabelas', () => {
     const fs = require('fs'), path = require('path');
     const json = fs.readFileSync(path.join(__dirname, 'guias', 'guias.json'), 'utf8');
     const r = evalIn(sandbox, `(() => {
@@ -1079,10 +1079,10 @@ async function main(){
       return { itens: bloco.itens.map(i => i.slug), cartoes: (html.match(/class="kz-ap-card"/g) || []).length, grupos: (html.match(/fragmentos para compor/g) || []).length,
         chips: (texto.match(/kz-ap-chip/g) || []).length, tabela: (tabela.match(/kz-ap-chip/g) || []).length, seguro: !seguro.includes('<img src=x'), semChips: !semChips.includes('kz-ap-chip') };
     })()`);
-    assert.strictEqual(r.cartoes, 13); assert.strictEqual(r.grupos, 3);
+    assert.strictEqual(r.cartoes, 14); assert.strictEqual(r.grupos, 3);
     assert.strictEqual(r.chips, 3, 'Vovó Uranai, Satan e Piccolo ganham ícone'); assert.strictEqual(r.tabela, 2);
     assert.ok(r.seguro, 'o texto continua escapado (nada de HTML solto)'); assert.ok(r.semChips, 'guias sem catálogo de apoios não mudam');
-    r.itens.forEach(sl => ['', '-icone'].forEach(suf => assert.ok(fs.existsSync(path.join(__dirname, 'guias', 'img', 'assistencia', sl + suf + '.webp')), sl + suf + ' deveria existir')));
+    r.itens.forEach(sl => ['', '-icone', '-arte', '-habilidade'].forEach(suf => assert.ok(fs.existsSync(path.join(__dirname, 'guias', 'img', 'assistencia', sl + suf + '.webp')), sl + suf + ' deveria existir')));
   });
 
   console.log(String.fromCharCode(10) + '[Estrutura: arquivos, rotas, offline, SEO]');
