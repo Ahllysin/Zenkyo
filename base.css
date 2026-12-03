@@ -1459,3 +1459,14 @@ a.kz-donate-cta{text-decoration:none;}
 .cdp-soul-table th,.cdp-soul-table td{padding:7px 10px;text-align:left;border-bottom:1px solid var(--line-soft);vertical-align:top;}
 .cdp-soul-table thead th{color:#ffc21a;font-size:12px;letter-spacing:.08em;text-transform:uppercase;}
 .cdp-soul-table tbody th{width:56px;color:#ffc21a;font-weight:800;}
+
+/* calculadora dos guias */
+.kz-calc{display:flex;flex-direction:column;gap:12px;padding:14px;border-radius:12px;border:1px solid rgba(255,150,50,.3);background:rgba(20,18,30,.9);}
+.kz-calc>strong{color:var(--gold-light);font-size:16px;}
+.kz-calc-f{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;}
+.kz-calc-f label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--text-soft);}
+.kz-calc-f .kz-input{padding:9px 12px;font-size:15px;}
+.kz-calc-out{display:flex;flex-direction:column;gap:10px;}
+.kz-calc-out p{margin:0;}
+.kz-calc-big{font-size:17px;}
+.kz-calc-big b{color:var(--gold-light);font-size:22px;}

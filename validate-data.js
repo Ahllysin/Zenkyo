@@ -138,7 +138,7 @@ async function main(){
               ['', '-icone'].forEach(suf => { const f = `guias/img/assistencia/${i.slug}${suf}.webp`; if(!fileExists(f)) fail(`${tag}, seção ${sec.titulo}: ${f} não existe`); });
             });
           }
-          if(!['p', 'note', 'h', 'ul', 'ol', 'table', 'callout', 'icons', 'details', 'img', 'apoios', 'conjuntos'].includes(b.t)) fail(`${tag}, seção ${sec.titulo}: tipo de bloco desconhecido (${b.t})`);
+          if(!['p', 'note', 'h', 'ul', 'ol', 'table', 'callout', 'icons', 'details', 'img', 'apoios', 'conjuntos', 'calc'].includes(b.t)) fail(`${tag}, seção ${sec.titulo}: tipo de bloco desconhecido (${b.t})`);
         };
         (g.secoes || []).forEach(sec => (sec.blocos || []).forEach(b => confere(sec, b)));
       });

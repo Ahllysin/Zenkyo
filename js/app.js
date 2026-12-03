@@ -6253,8 +6253,69 @@ function guideConjuntosHtml(b){
     </article>`;
   }).join('')}</div>`;
 }
+// Calculadora do guia de Assistência: quanta EXP (e quantas poções) falta para ir de um nível a outro.
+// b.exp[raridade][n-1] = EXP para sair do nível n; b.atr[raridade][n-1] = bônus do nível n.
+function guideCalcAssist(b, r, cur, xp, alvo){
+  const e = (b.exp || {})[r];
+  if(!e || !e.length) return null;
+  const max = e.length + 1;
+  cur = Math.max(1, Math.min(max, Math.floor(+cur) || 1)); alvo = Math.max(1, Math.min(max, Math.floor(+alvo) || 1));
+  if(alvo <= cur) return { erro: true, cur, alvo };
+  xp = Math.max(0, Math.min(Math.floor(+xp) || 0, e[cur-1] - 1));
+  let need = -xp;
+  for(let l = cur; l < alvo; l++) need += e[l-1];
+  const av = Math.floor(need / 320); let rem = need - av * 320;
+  const it = Math.floor(rem / 64); rem -= it * 64;
+  const ba = Math.ceil(rem / 16);
+  return { erro: false, cur, alvo, xp, need, so: [Math.ceil(need / 320), Math.ceil(need / 64), Math.ceil(need / 16)], mix: [av, it, ba], sobra: ba * 16 - rem,
+    max: alvo === max, atr0: ((b.atr || {})[r] || [])[cur-1] || '', atr1: ((b.atr || {})[r] || [])[alvo-1] || '' };
+}
+const guideCalcs = new Map();
+function guideCalcFmt(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+function guideCalcHtml(b){
+  const l = b.l || {}, id = 'c' + guideCalcs.size;
+  guideCalcs.set(id, b);
+  const max = ((b.exp || {}).R || []).length + 1;
+  const niv = (sel)=> Array.from({ length: max }, (_, i)=>`<option value="${i+1}"${i+1 === sel ? ' selected' : ''}>${i+1}</option>`).join('');
+  return `<div class="kz-calc" data-calc="${id}">
+    <strong>${escapeHtml(l.titulo || '')}</strong>
+    <div class="kz-calc-f">
+      <label><span>${escapeHtml(l.rar || '')}</span><select class="kz-input" data-cf="r">${Object.keys(b.exp || {}).map(k=>`<option value="${escapeAttr(k)}">${escapeHtml(k)}</option>`).join('')}</select></label>
+      <label><span>${escapeHtml(l.de || '')}</span><select class="kz-input" data-cf="de">${niv(1)}</select></label>
+      <label><span>${escapeHtml(l.xp || '')}</span><input class="kz-input" data-cf="xp" type="number" inputmode="numeric" min="0" value="0"></label>
+      <label><span>${escapeHtml(l.ate || '')}</span><select class="kz-input" data-cf="ate">${niv(10)}</select></label>
+    </div>
+    <div class="kz-calc-out" aria-live="polite"></div>
+  </div>`;
+}
+function guideCalcRender(box){
+  const b = guideCalcs.get(box.dataset.calc), out = box.querySelector('.kz-calc-out');
+  if(!b || !out) return;
+  const v = k=> box.querySelector(`[data-cf="${k}"]`).value, l = b.l || {};
+  const r = guideCalcAssist(b, v('r'), v('de'), v('xp'), v('ate'));
+  if(!r) { out.innerHTML = ''; return; }
+  if(r.erro){ out.innerHTML = `<p class="note">${escapeHtml(l.erro || '')}</p>`; return; }
+  const f = guideCalcFmt, m = r.mix;
+  const partes = [m[0] ? f(m[0]) + ' × ' + l.avan : '', m[1] ? f(m[1]) + ' × ' + l.inter : '', m[2] ? f(m[2]) + ' × ' + l.basi : ''].filter(Boolean).join(' + ');
+  out.innerHTML = `<p class="kz-calc-big">${escapeHtml(l.falta || '')}: <b>${f(r.need)} EXP</b></p>
+    <div class="kz-gt-wrap"><table class="kz-gt"><thead><tr><th>${escapeHtml(l.opcao || '')}</th><th>${escapeHtml(l.qtd || '')}</th></tr></thead><tbody>
+      <tr><td>${escapeHtml(l.soAvan || '')}</td><td>${f(r.so[0])}</td></tr>
+      <tr><td>${escapeHtml(l.soInter || '')}</td><td>${f(r.so[1])}</td></tr>
+      <tr><td>${escapeHtml(l.soBasi || '')}</td><td>${f(r.so[2])}</td></tr>
+      <tr><td>${escapeHtml(l.melhor || '')}</td><td>${escapeHtml(partes)}${r.sobra ? ` (${escapeHtml(String(r.max ? l.sobraMax : l.sobraSegue).replace('{n}', f(r.sobra)))})` : ''}</td></tr>
+    </tbody></table></div>
+    ${r.atr0 && r.atr1 ? `<p>${escapeHtml(l.bonus || '')}: ${escapeHtml(r.atr0)} → <b>${escapeHtml(r.atr1)}</b></p>` : ''}`;
+}
+function guideCalcBind(root){
+  root.querySelectorAll('[data-calc]').forEach(box=>{
+    const upd = ()=> guideCalcRender(box);
+    box.querySelectorAll('[data-cf]').forEach(el=>{ el.addEventListener('input', upd); el.addEventListener('change', upd); });
+    upd();
+  });
+}
 function guideBlockHtml(b){
   if(!b) return '';
+  if(b.t === 'calc') return guideCalcHtml(b);
   if(b.t === 'apoios') return guideApoiosHtml(b);
   if(b.t === 'conjuntos') return guideConjuntosHtml(b);
   if(b.t === 'p') return `<p>${guideTexto(escapeHtml(b.x))}</p>`;
@@ -6417,6 +6478,7 @@ function attachGuiasHandlers(){
   const view = document.getElementById('view');
   if(!view || state.tab !== 'guias') return;
   view.querySelectorAll('[data-guia-char]').forEach(b=>b.addEventListener('click', ()=> openCharDetail(b.dataset.guiaChar)));
+  guideCalcBind(view);
   view.querySelectorAll('[data-guias-view]').forEach(b=>b.addEventListener('click', ()=>{ state.guiasView = b.dataset.guiasView; state.guideId = null; setGuideHash(null); render(); }));
   view.querySelectorAll('[data-guide]').forEach(b=>b.addEventListener('click', ()=> openGuide(b.dataset.guide)));
   const back = document.getElementById('guideBackBtn');

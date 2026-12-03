@@ -1061,6 +1061,20 @@ async function main(){
     assert.ok(fs.existsSync(path.join(__dirname, 'icones', 'vegeta-hakaishin.webp')), 'o ícone do Vegeta Hakaishin deveria existir');
   });
 
+  await test('Guia de Assistência: calculadora de poções (EXP exata, mistura sem desperdício e sobra no nível máximo)', () => {
+    const fs = require('fs'), path = require('path');
+    const json = fs.readFileSync(path.join(__dirname, 'guias', 'guias.json'), 'utf8');
+    const r = evalIn(sandbox, `(() => {
+      const g = JSON.parse(${JSON.stringify(json)}).guias.find(x => x.id === 'assistencia');
+      const b = g.secoes.flatMap(s => s.blocos).find(x => x.t === 'calc');
+      return { a: guideCalcAssist(b, 'R', 1, 0, 2), b: guideCalcAssist(b, 'SSR', 1, 100, 3), c: guideCalcAssist(b, 'R', 38, 0, 39), d: guideCalcAssist(b, 'SR', 5, 0, 5), tot: guideCalcAssist(b, 'SSR', 1, 0, 39).need, html: guideCalcHtml(b) };
+    })()`);
+    assert.strictEqual(r.a.need, 120); assert.deepStrictEqual(r.a.mix, [0, 1, 4]); assert.strictEqual(r.a.sobra, 8);
+    assert.strictEqual(r.b.need, 180 + 360 - 100); assert.strictEqual(r.tot, 1909380);
+    assert.ok(r.c.max, 'último nível: a sobra se perde'); assert.ok(r.d.erro);
+    assert.ok(/data-calc=/.test(r.html) && /data-cf="ate"/.test(r.html));
+  });
+
   await test('Guia de Assistência: cartões dos 14 apoios agrupados por custo e ícone junto do nome nos textos e tabelas', () => {
     const fs = require('fs'), path = require('path');
     const json = fs.readFileSync(path.join(__dirname, 'guias', 'guias.json'), 'utf8');
