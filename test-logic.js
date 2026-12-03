@@ -1075,6 +1075,20 @@ async function main(){
     assert.ok(/data-calc=/.test(r.html) && /data-cf="ate"/.test(r.html));
   });
 
+  await test('Guia de Afinidade: calculadora de comidas (exata entre estágios, estimada no meio, nada perdido)', () => {
+    const fs = require('fs'), path = require('path');
+    const json = fs.readFileSync(path.join(__dirname, 'guias', 'guias.json'), 'utf8');
+    const r = evalIn(sandbox, `(() => {
+      const g = JSON.parse(${JSON.stringify(json)}).guias.find(x => x.id === 'afinidade');
+      const b = g.secoes.flatMap(s => s.blocos).find(x => x.t === 'calc');
+      return { dS: guideCalcAfin(b, 0, 0, 0, 4, 0), dB: guideCalcAfin(b, 0, 0, 0, 2, 0), meio: guideCalcAfin(b, 0, 7, 12, 2, 30), volta: guideCalcAfin(b, 3, 0, 0, 1, 0), full: guideCalcAfin(b, 0, 0, 0, 6, 100), html: guideCalcHtml(b) };
+    })()`);
+    assert.strictEqual(r.dS.need, 19800); assert.deepStrictEqual(r.dS.mix, [329, 3, 0]); assert.ok(r.dS.exato && r.dS.sobra === 0);
+    assert.strictEqual(r.dB.need, 3300); assert.deepStrictEqual(r.dB.mix, [54, 3, 0]);
+    assert.strictEqual(r.full.need, 78300); assert.ok(!r.meio.exato && r.meio.need > 0 && r.meio.need > 5000 && r.meio.need < 6150); assert.ok(r.volta.erro);
+    assert.ok(/data-calc=/.test(r.html) && /data-cf="nate"/.test(r.html));
+  });
+
   await test('Guia de Assistência: cartões dos 14 apoios agrupados por custo e ícone junto do nome nos textos e tabelas', () => {
     const fs = require('fs'), path = require('path');
     const json = fs.readFileSync(path.join(__dirname, 'guias', 'guias.json'), 'utf8');

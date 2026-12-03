@@ -6272,7 +6272,65 @@ function guideCalcAssist(b, r, cur, xp, alvo){
 }
 const guideCalcs = new Map();
 function guideCalcFmt(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+// Calculadora do guia de Afinidade: a EXP total de cada estágio é exata; a de cada nível não é conhecida, então no meio do estágio é estimada (distribuída por igual).
+function guideCalcAfin(b, de, nivDe, xp, ate, nivAte){
+  const st = b.stages || [];
+  if(!st.length) return null;
+  const pos = (i, k)=>{ let c = 0; for(let j = 0; j < i; j++) c += st[j].exp; return c + st[i].exp * Math.max(0, Math.min(st[i].lv, Math.floor(+k) || 0)) / st[i].lv; };
+  const i0 = Math.max(0, Math.min(st.length - 1, +de || 0)), i1 = Math.max(0, Math.min(st.length - 1, +ate || 0));
+  const k0 = Math.max(0, Math.min(st[i0].lv, Math.floor(+nivDe) || 0)), k1 = Math.max(0, Math.min(st[i1].lv, Math.floor(+nivAte) || 0));
+  const x = k0 >= st[i0].lv ? 0 : Math.max(0, Math.floor(+xp) || 0);
+  const a = pos(i0, k0) + x, bb = pos(i1, k1);
+  if(bb <= a) return { erro: true };
+  const so = [0, 0, 0], mix = [0, 0, 0]; let sobra = 0, ini = 0;
+  st.forEach(s=>{
+    const lo = Math.max(a, ini), hi = Math.min(bb, ini + s.exp); ini += s.exp;
+    if(hi <= lo) return;
+    const need = Math.ceil(hi - lo - 1e-9);
+    so[0] += Math.ceil(need / 60); so[1] += Math.ceil(need / 20); so[2] += Math.ceil(need / 5);
+    const g60 = Math.floor(need / 60); let r = need - g60 * 60; const g20 = Math.floor(r / 20); r -= g20 * 20; const g5 = Math.ceil(r / 5);
+    mix[0] += g60; mix[1] += g20; mix[2] += g5; sobra += g5 * 5 - r;
+  });
+  const exato = x === 0 && [k0, k1].every((k, n)=> k === 0 || k === st[n ? i1 : i0].lv);
+  return { erro: false, need: Math.ceil(bb - a - 1e-9), so, mix, sobra, exato };
+}
+function guideCalcAfinHtml(b){
+  const l = b.l || {}, id = 'c' + guideCalcs.size;
+  guideCalcs.set(id, b);
+  const est = (sel)=> (b.stages || []).map((s, i)=>`<option value="${i}"${i === sel ? ' selected' : ''}>${escapeHtml(s.n)}</option>`).join('');
+  return `<div class="kz-calc" data-calc="${id}">
+    <strong>${escapeHtml(l.titulo || '')}</strong>
+    <div class="kz-calc-f">
+      <label><span>${escapeHtml(l.deEst || '')}</span><select class="kz-input" data-cf="de">${est(0)}</select></label>
+      <label><span>${escapeHtml(l.deNiv || '')}</span><input class="kz-input" data-cf="nde" type="number" inputmode="numeric" min="0" value="0"></label>
+      <label><span>${escapeHtml(l.xp || '')}</span><input class="kz-input" data-cf="xp" type="number" inputmode="numeric" min="0" value="0"></label>
+    </div>
+    <div class="kz-calc-f">
+      <label><span>${escapeHtml(l.ateEst || '')}</span><select class="kz-input" data-cf="ate">${est(3)}</select></label>
+      <label><span>${escapeHtml(l.ateNiv || '')}</span><input class="kz-input" data-cf="nate" type="number" inputmode="numeric" min="0" value="0"></label>
+    </div>
+    <div class="kz-calc-out" aria-live="polite"></div>
+  </div>`;
+}
+function guideCalcAfinRender(box, b, out){
+  const v = k=> box.querySelector(`[data-cf="${k}"]`).value, l = b.l || {}, st = b.stages || [];
+  [['nde', 'de'], ['nate', 'ate']].forEach(([n, e])=>{ const s = st[+v(e)]; if(s) box.querySelector(`[data-cf="${n}"]`).max = s.lv; });
+  const r = guideCalcAfin(b, v('de'), v('nde'), v('xp'), v('ate'), v('nate'));
+  if(!r) { out.innerHTML = ''; return; }
+  if(r.erro){ out.innerHTML = `<p class="note">${escapeHtml(l.erro || '')}</p>`; return; }
+  const f = guideCalcFmt, m = r.mix;
+  const partes = [m[0] ? f(m[0]) + ' × 60' : '', m[1] ? f(m[1]) + ' × 20' : '', m[2] ? f(m[2]) + ' × 5' : ''].filter(Boolean).join(' + ');
+  out.innerHTML = `<p class="kz-calc-big">${escapeHtml(l.falta || '')}: <b>${f(r.need)} EXP</b></p>
+    <div class="kz-gt-wrap"><table class="kz-gt"><thead><tr><th>${escapeHtml(l.opcao || '')}</th><th>${escapeHtml(l.qtd || '')}</th></tr></thead><tbody>
+      <tr><td>${escapeHtml(l.so60 || '')}</td><td>${f(r.so[0])}</td></tr>
+      <tr><td>${escapeHtml(l.so20 || '')}</td><td>${f(r.so[1])}</td></tr>
+      <tr><td>${escapeHtml(l.so5 || '')}</td><td>${f(r.so[2])}</td></tr>
+      <tr><td>${escapeHtml(l.melhor || '')}</td><td>${escapeHtml(partes)}${r.sobra ? ` (${escapeHtml(String(l.sobra || '').replace('{n}', f(r.sobra)))})` : ''}</td></tr>
+    </tbody></table></div>
+    <p class="note">${escapeHtml(r.exato ? l.exato : l.estimativa)}</p>`;
+}
 function guideCalcHtml(b){
+  if(b.k === 'afin') return guideCalcAfinHtml(b);
   const l = b.l || {}, id = 'c' + guideCalcs.size;
   guideCalcs.set(id, b);
   const max = ((b.exp || {}).R || []).length + 1;
@@ -6291,6 +6349,7 @@ function guideCalcHtml(b){
 function guideCalcRender(box){
   const b = guideCalcs.get(box.dataset.calc), out = box.querySelector('.kz-calc-out');
   if(!b || !out) return;
+  if(b.k === 'afin') return guideCalcAfinRender(box, b, out);
   const v = k=> box.querySelector(`[data-cf="${k}"]`).value, l = b.l || {};
   const r = guideCalcAssist(b, v('r'), v('de'), v('xp'), v('ate'));
   if(!r) { out.innerHTML = ''; return; }
