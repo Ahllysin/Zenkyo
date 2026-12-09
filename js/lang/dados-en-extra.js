@@ -151,7 +151,6 @@ kzAddDados({
   "com Yamcha e Mestre Kame, +15% de ATQ para os três": "with Yamcha and Master Roshi, +15% ATK for all three",
   "limpa debuffs dos Artistas Marciais": "clears debuffs from Martial Artists",
   "cura e protege Beerus": "heals and protects Beerus",
-  "com Vados, Artistas Marciais ganham Retrocesso Temporal": "with Vados, Martial Artists gain Time Rewind",
   "bônus dobrado para Anjos e Deuses da Destruição": "bonus doubled for Angels and Gods of Destruction",
   "deixa Android 18 usar habilidade logo após o Supremo": "lets Android 18 use a skill right after the Supreme",
   "+30% de recuperação de Fúria com Goku Black (Rose)": "+30% Rage recovery with Goku Black (Rose)",

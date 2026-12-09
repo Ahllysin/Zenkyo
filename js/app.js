@@ -3681,7 +3681,7 @@ const SYNERGY_RULES = {
   'Vegeta SSGSS':      [{ com:['Goku SSGSS'], peso:0.9, txt:'resiste a um golpe fatal com Goku SSGSS no time' }],
   'Caulifla':          [{ com:['Kale'], peso:0.8, txt:'revive a Kale' }, { grupo:'guerreiras', peso:0.3, max:3, txt:'acelera a Fúria das Guerreiras' }],
   'Tenshinhan':        [{ com:['Yamcha', 'Mestre Kame'], todos:true, peso:0.7, txt:'com Yamcha e Mestre Kame, +15% de ATQ para os três' }, { grupo:'artista', peso:0.3, max:3, txt:'limpa debuffs dos Artistas Marciais' }],
-  'Whis':              [{ com:['Beerus'], peso:0.6, txt:'cura e protege Beerus' }, { com:['Vados'], peso:0.4, txt:'com Vados, Artistas Marciais ganham Retrocesso Temporal' }],
+  'Whis':              [{ com:['Beerus'], peso:0.6, txt:'cura e protege Beerus' }],
   'Vados':             [{ grupo:'divino', peso:0.4, max:2, txt:'bônus dobrado para Anjos e Deuses da Destruição' }],
   'Android 17':        [{ com:['Android 18'], peso:0.5, txt:'deixa Android 18 usar habilidade logo após o Supremo' }],
   'Goku Black':        [{ com:['Goku Black (Rose)'], peso:0.4, txt:'+30% de recuperação de Fúria com Goku Black (Rose)' }],
